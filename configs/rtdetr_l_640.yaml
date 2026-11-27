@@ -1,0 +1,8 @@
+model: rtdetr-l.pt
+data: VisDrone.yaml
+epochs: 100
+imgsz: 640
+batch: 8
+patience: 30
+seed: 0
+name: rtdetr_l_640

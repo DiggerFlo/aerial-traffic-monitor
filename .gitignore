@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Projekt: Datensaetze, Trainingsausgaben, Gewichte
+datasets/
+runs/
+*.pt
+*.onnx
+*.engine
+
+# Claude Code
+.claude/

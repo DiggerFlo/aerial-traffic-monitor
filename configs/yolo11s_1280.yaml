@@ -1,0 +1,8 @@
+model: yolo11s.pt
+data: VisDrone.yaml
+epochs: 100
+imgsz: 1280
+batch: 8
+patience: 30
+seed: 0
+name: yolo11s_1280
