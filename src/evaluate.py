@@ -16,15 +16,18 @@ def main():
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--data", default="VisDrone.yaml")
     parser.add_argument("--out", default="results/metrics.csv")
+    # VisDrone hat bis zu 902 Objekte pro Bild, der Ultralytics-Standard (300) wäre zu tief
+    parser.add_argument("--max-det", type=int, default=902)
     args = parser.parse_args()
 
     is_detr = "rtdetr" in args.weights.lower()
     model = RTDETR(args.weights) if is_detr else YOLO(args.weights)
-    m = model.val(data=args.data, split="val", imgsz=args.imgsz)
+    m = model.val(data=args.data, split="val", imgsz=args.imgsz, max_det=args.max_det)
 
     row = {
         "weights": args.weights,
         "imgsz": args.imgsz,
+        "max_det": args.max_det,
         "mAP50": m.box.map50,
         "mAP50-95": m.box.map,
         "ms_inference": m.speed["inference"],

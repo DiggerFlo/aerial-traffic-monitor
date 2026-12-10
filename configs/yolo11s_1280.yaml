@@ -5,4 +5,5 @@ imgsz: 1280
 batch: 8
 patience: 30
 seed: 0
+workers: 2
 name: yolo11s_1280
