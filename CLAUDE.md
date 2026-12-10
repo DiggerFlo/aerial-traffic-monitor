@@ -55,33 +55,39 @@ Ultralytics lädt ihn über `VisDrone.yaml` automatisch herunter. Datensätze un
 
 | Modell | imgsz | Config |
 |---|---|---|
-| YOLO11s (COCO, zero-shot) | 640 | fehlt noch |
+| YOLO11s (COCO, zero-shot) | 640 | `src/evaluate_common.py` (kein Training) |
 | YOLO11s | 640 | `configs/yolo11s_640.yaml` |
 | YOLO11s | 1280 | `configs/yolo11s_1280.yaml` |
 | YOLO11m | 1280 | fehlt noch |
 | RT-DETR-L | 640 | `configs/rtdetr_l_640.yaml` |
-| Bestes Modell + SAHI | offen | Eval-Skript fehlt noch |
+| Bestes Modell + SAHI | 1280 | `src/evaluate_sahi.py` (kein Training) |
 
 Ergebnisse kommen in die Tabelle in der `README.md`.
 
 ## Stand
 
 - Repo-Gerüst steht: `configs/`, `src/`, `notebooks/`, `results/`, `docs/`.
-- Die Skripte sind nur auf Syntax geprüft und **noch nie ausgeführt**.
+- `train.py`, `evaluate.py` und `predict_sahi.py` liefen im Testlauf mit YOLO11s (1 Epoche, RTX 3090) durch. RT-DETR ist noch ungetestet.
+- YOLO11s ist bei 640 und 1280 trainiert (beide mit Early Stopping), Ergebnisse stehen in der README.
 
 ## Offene Punkte
 
-- [ ] Klassen-Mapping und Skript für die Zero-Shot-Baseline
-- [ ] SAHI-Evaluation mit mAP (`src/predict_sahi.py` visualisiert bisher nur ein Einzelbild)
+- [x] Klassen-Mapping und Skript für die Zero-Shot-Baseline
+- [ ] `evaluate_common.py` unterstützt nur YOLO, für RT-DETR noch erweitern
+- [x] SAHI-Evaluation mit mAP (`src/evaluate_sahi.py`)
 - [ ] Config für YOLO11m bei 1280
-- [ ] Skripte erstmals mit GPU testen
+- [x] Skripte erstmals mit GPU testen
 - [ ] Zeitplan und Aufgabenverteilung
 - [ ] Teamnamen in der README eintragen
 
 ## Hinweise
 
 - Hohe Auflösung braucht viel GPU-Speicher. Bei wenig VRAM: kleinere Batch-Grösse, kleineres Modell oder Google Colab.
+- Die Configs setzen `workers: 4`. Mit dem Standard (8) brach das Training unter Windows mit 32 GB RAM wegen Speichermangel ab. Bei 1280 braucht es `workers: 2`.
 - Für faire Vergleiche gleiche Splits, gleichen Seed und gleiche Auswertung verwenden und Abweichungen notieren.
+- Ausgewertet wird mit `max_det=902` (Maximum an Objekten pro Bild in train). RT-DETR-L liefert wegen seiner 300 Queries trotzdem höchstens 300 Erkennungen pro Bild.
+- SAHI-Werte nur mit der Kontrolle ohne Slicing vergleichen, nicht mit `evaluate.py` (SAHI nutzt `model.predict`, ohne `multi_label`, das kostet rund 0.04 mAP50).
+- Die Label-Konvertierung von Ultralytics verwirft die "ignored regions" von VisDrone. Unsere mAP-Werte sind deshalb nicht direkt mit der offiziellen VisDrone-Auswertung vergleichbar.
 
 ## Erwogene Alternativen
 
