@@ -74,7 +74,7 @@ python src/predict_sahi.py --weights runs/yolo11s_640/weights/best.pt --source p
 | YOLO11s | 640 | 0.395 | 0.229 | 2.5 | 19 MB, bestes Modell aus Epoche 69 |
 | YOLO11s | 1280 | 0.545 | 0.336 | 5.4 | 19 MB, bestes Modell aus Epoche 48 |
 | YOLO11m | 1280 | | | | |
-| RT-DETR-L | 640 | | | | |
+| RT-DETR-L | 640 | 0.393 | 0.213 | 9.0 | 66 MB, bestes Modell aus Epoche 63, Training bei Epoche 55 fortgesetzt |
 | Bestes Modell + SAHI | 1280 | 0.547 | 0.332 | 278 | nur mit der Kontrolle in der SAHI-Tabelle vergleichbar |
 
 ### Zero-Shot gegen Fine-Tuning (gemeinsame Klassen)
@@ -105,13 +105,35 @@ Die Spalten pro Klasse zeigen AP50.
 
 ms/Bild ist die gesamte Zeit pro Bild inklusive SAHI-Python-Code und nicht mit der Spalte oben vergleichbar.
 
+### Fehleranalyse
+
+`src/error_analysis.py` vergleicht die Vorhersagen mit den originalen Annotationen von VisDrone-val (38759 Objekte). Ein Objekt gilt als gefunden, wenn Klasse stimmt und IoU mindestens 0.5 ist. Jedes Modell läuft mit seiner besten Konfidenzschwelle (höchstes F1).
+
+| Modell | Schwelle | Recall | Precision | falsche Klasse | übersehen |
+|---|---|---|---|---|---|
+| YOLO11s 640 | 0.26 | 51 % | 70 % | 7 % | 42 % |
+| YOLO11s 1280 | 0.29 | 64 % | 77 % | 7 % | 29 % |
+| RT-DETR-L 640 | 0.45 | 51 % | 68 % | 5 % | 44 % |
+
+![Recall nach Grösse, Verdeckung und Dichte](results/fehler_recall.png)
+
+- **Grösse ist das Hauptproblem:** YOLO11s 1280 findet 41 % der Objekte unter 16 px, aber 89 % der Objekte über 96 px.
+- **Verdeckung:** Der Recall fällt von 74 % (unverdeckt) auf 42 % (stark verdeckt).
+- **Dichte:** Bei über 100 Objekten pro Bild sind es 60 % statt rund 70 %.
+- **RT-DETR-L** ist bei grossen Objekten gleichauf mit YOLO11s 1280, bei winzigen aber am schwächsten (14 %).
+- **Verwechslungen:** 32 % der `van` werden als `car` erkannt, 15 % der `awning-tricycle` als `tricycle`, 13 % der `bicycle` als `motor`.
+
+![Verwechslungen](results/fehler_verwechslungen.png)
+
+![Beispielbilder](results/fehler_beispiele.png)
+
 ## To-do
 
 - [x] Datensatz laden, EDA (Objektgrössen, Klassenverteilung)
 - [x] Baseline evaluieren
 - [ ] Fine-Tuning-Läufe
 - [x] SAHI-Auswertung
-- [ ] Fehleranalyse
+- [x] Fehleranalyse
 - [ ] Bericht / Präsentation
 
 ## Team

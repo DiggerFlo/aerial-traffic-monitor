@@ -67,8 +67,9 @@ Ergebnisse kommen in die Tabelle in der `README.md`.
 ## Stand
 
 - Repo-Gerüst steht: `configs/`, `src/`, `notebooks/`, `results/`, `docs/`.
-- `train.py`, `evaluate.py` und `predict_sahi.py` liefen im Testlauf mit YOLO11s (1 Epoche, RTX 3090) durch. RT-DETR ist noch ungetestet.
+- `train.py`, `evaluate.py` und `predict_sahi.py` liefen im Testlauf mit YOLO11s (1 Epoche, RTX 3090) durch.
 - YOLO11s ist bei 640 und 1280 trainiert (beide mit Early Stopping), Ergebnisse stehen in der README.
+- RT-DETR-L ist bei 640 trainiert (Early Stopping nach Epoche 93, bestes Modell aus Epoche 63, einmal unterbrochen und bei Epoche 55 fortgesetzt). Die Val-mAP schwankte beim Training stark.
 
 ## Offene Punkte
 
@@ -79,9 +80,11 @@ Ergebnisse kommen in die Tabelle in der `README.md`.
 - [x] Skripte erstmals mit GPU testen
 - [ ] Zeitplan und Aufgabenverteilung
 - [ ] Teamnamen in der README eintragen
+- [x] Fehleranalyse (`src/error_analysis.py`, Ergebnisse in der README)
 
 ## Hinweise
 
+- Commits: KI-Assistenten stehen nie als Author oder Co-Author drin. Jeder Commit endet mit `Co-Authored-By: WunderlinRaphael <262090358+WunderlinRaphael@users.noreply.github.com>`.
 - Hohe Auflösung braucht viel GPU-Speicher. Bei wenig VRAM: kleinere Batch-Grösse, kleineres Modell oder Google Colab.
 - Die Configs setzen `workers: 4`. Mit dem Standard (8) brach das Training unter Windows mit 32 GB RAM wegen Speichermangel ab. Bei 1280 braucht es `workers: 2`.
 - Für faire Vergleiche gleiche Splits, gleichen Seed und gleiche Auswertung verwenden und Abweichungen notieren.
